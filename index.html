@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desktop Share — Receiver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b10;color:#eaf0fa;font-family:system-ui,Segoe UI,sans-serif;overflow:hidden}#video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}#panel{position:fixed;top:18px;left:18px;background:rgba(12,17,26,.9);border:1px solid #273244;border-radius:14px;padding:14px 16px;max-width:min(460px,calc(100vw - 36px));backdrop-filter:blur(8px)}h1{font-size:17px;margin:0 0 8px}#status{font-size:13px;color:#a8bad1;margin-bottom:8px}#peerid{font:13px ui-monospace,monospace;word-break:break-all;color:#8fd5ff}button{border:0;border-radius:8px;padding:9px 12px;background:#1c75d8;color:white;font-weight:650;cursor:pointer;margin-top:8px}#hint{font-size:12px;color:#8293a8;margin-top:8px}body.live #panel{opacity:.12;transition:opacity .4s}body.live #panel:hover{opacity:1}
+</style></head><body>
+<video id="video" autoplay playsinline></video><div id="panel"><h1>Desktop Share · Receiver</h1><div id="status">กำลังเชื่อมต่อระบบ…</div><div>Receiver ID:</div><div id="peerid">กำลังสร้าง ID…</div><button id="copy">คัดลอก ID</button><div id="hint">เปิดหน้านี้ใน vMix Browser Input แล้วให้ต้นทางใส่ Receiver ID</div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+const video=document.querySelector('#video'),status=document.querySelector('#status'),peerid=document.querySelector('#peerid');
+const peer=new Peer();
+peer.on('open',id=>{peerid.textContent=id;status.textContent='พร้อมรับการแชร์หน้าจอ · Ready';});
+peer.on('call',call=>{status.textContent='มีการเชื่อมต่อ incoming…';call.answer();call.on('stream',stream=>{video.srcObject=stream;video.play().catch(()=>{});status.textContent='กำลังรับภาพ Desktop สด';document.body.classList.add('live');});call.on('close',()=>{video.srcObject=null;document.body.classList.remove('live');status.textContent='การแชร์หยุดแล้ว · พร้อมรับใหม่';});call.on('error',e=>status.textContent='Connection error: '+e.message);});
+peer.on('error',e=>status.textContent='Peer error: '+e.type+' — '+e.message);
+document.querySelector('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(peerid.textContent);status.textContent='คัดลอก ID แล้ว';}catch{status.textContent='คัดลอก ID ด้วยการลากเลือกข้อความ';}};
+</script></body></html>
